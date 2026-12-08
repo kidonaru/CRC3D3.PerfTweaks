@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- 本体 DLL の Unity 依存を持ち込まないよう、純粋な計算部分をソース直リンクする。 -->
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
+    <PackageReference Include="xunit" Version="2.9.2" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="../../src/FieldCursorRule.cs" Link="Linked/FieldCursorRule.cs" />
+    <Compile Include="../../src/HotkeyInputRule.cs" Link="Linked/HotkeyInputRule.cs" />
+    <Compile Include="../../src/Occlusion/DepthSnapshot.cs" Link="Linked/Occlusion/DepthSnapshot.cs" />
+    <Compile Include="../../src/Occlusion/BoxOcclusionTest.cs" Link="Linked/Occlusion/BoxOcclusionTest.cs" />
+    <Compile Include="../../src/Occlusion/HideHysteresis.cs" Link="Linked/Occlusion/HideHysteresis.cs" />
+    <Compile Include="../../src/Occlusion/CameraCutRule.cs" Link="Linked/Occlusion/CameraCutRule.cs" />
+    <Compile Include="../../src/Occlusion/CandidateCarryOver.cs" Link="Linked/Occlusion/CandidateCarryOver.cs" />
+    <Compile Include="../../src/Occlusion/CandidateTable.cs" Link="Linked/Occlusion/CandidateTable.cs" />
+    <Compile Include="../../src/Occlusion/ClassifyResult.cs" Link="Linked/Occlusion/ClassifyResult.cs" />
+    <Compile Include="../../src/Occlusion/OcclusionWorker.cs" Link="Linked/Occlusion/OcclusionWorker.cs" />
+    <Compile Include="../../src/Occlusion/RevealMeasure.cs" Link="Linked/Occlusion/RevealMeasure.cs" />
+    <Compile Include="../../src/Occlusion/TickTimeWindow.cs" Link="Linked/Occlusion/TickTimeWindow.cs" />
+    <Compile Include="../../src/BodyThrottle/BodyUpdateRule.cs" Link="Linked/BodyThrottle/BodyUpdateRule.cs" />
+    <Compile Include="../../src/EventIcon/FrustumSphereTest.cs" Link="Linked/EventIcon/FrustumSphereTest.cs" />
+    <Compile Include="../../src/Upkeep/FrameStagger.cs" Link="Linked/Upkeep/FrameStagger.cs" />
+    <Compile Include="../../src/TinyProp/ScreenSizeRule.cs" Link="Linked/TinyProp/ScreenSizeRule.cs" />
+  </ItemGroup>
+
+</Project>

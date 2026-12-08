@@ -1,0 +1,134 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!--
+      CRC 3D 3 のインストール先。開発者ごとに異なるため既定値は持たない。
+      GAME_DIR 環境変数か -p:GameDir="D:\CRC 3D 3" で指定する。
+    -->
+    <GameDir Condition="'$(GameDir)' == ''">$(GAME_DIR)</GameDir>
+    <ManagedDir>$(GameDir)\CRC 3D 3_Data\Managed</ManagedDir>
+  </PropertyGroup>
+
+  <Target Name="ValidateGameDir" BeforeTargets="BeforeBuild">
+    <Error Condition="'$(GameDir)' == ''"
+           Text="GameDir が未設定です。GAME_DIR 環境変数を設定するか、dotnet build -p:GameDir=&lt;インストール先&gt; を指定してください。" />
+    <Error Condition="!Exists('$(ManagedDir)\Assembly-CSharp.dll')"
+           Text="GameDir が CRC 3D 3 のインストール先ではありません: $(GameDir)" />
+    <Error Condition="!Exists('MTEUtils\GUIView.cs')"
+           Text="サブモジュール MTEUtils がありません。git submodule update --init を実行してください。" />
+  </Target>
+
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <AssemblyName>CRC3D3.PerfTweaks</AssemblyName>
+    <Product>CRC3D3.PerfTweaks</Product>
+    <Version>0.1.0</Version>
+    <LangVersion>latest</LangVersion>
+    <RootNamespace>CRC3D3.PerfTweaks</RootNamespace>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <!-- ゲーム DLL を参照する際の mscorlib / System.Net.Http のバージョン警告を抑制（実機ではゲーム同梱の DLL が使われる） -->
+    <NoWarn>$(NoWarn);CS1701;CS1702;MSB3277</NoWarn>
+    <RestoreAdditionalProjectSources>
+      https://api.nuget.org/v3/index.json;
+      https://nuget.bepinex.dev/v3/index.json
+    </RestoreAdditionalProjectSources>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="src/**/*.cs" />
+  </ItemGroup>
+
+  <!--
+    MTEUtils（サブモジュール）から、ウィンドウの基盤に要るファイルだけをリンクする。
+    COM3D2 のゲーム API に依存するファイルが混ざっているので glob にしない。依存が増えたら CS0246 の型のファイルを足す。
+    MTEUtils.cs と *Client.cs は CRC ではコンパイルできないため、src/MTEUtilsCrc の版を使う。
+  -->
+  <ItemGroup>
+    <Compile Include="MTEUtils\ColorExtensions.cs" Link="MTEUtils\ColorExtensions.cs" />
+    <Compile Include="MTEUtils\ColorPickerWindow.cs" Link="MTEUtils\ColorPickerWindow.cs" />
+    <Compile Include="MTEUtils\ComboBoxPopupWindow.cs" Link="MTEUtils\ComboBoxPopupWindow.cs" />
+    <Compile Include="MTEUtils\CurveData.cs" Link="MTEUtils\CurveData.cs" />
+    <Compile Include="MTEUtils\CurveEditorWindow.cs" Link="MTEUtils\CurveEditorWindow.cs" />
+    <Compile Include="MTEUtils\DialogPopupWindow.cs" Link="MTEUtils\DialogPopupWindow.cs" />
+    <Compile Include="MTEUtils\DockableWindowBase.cs" Link="MTEUtils\DockableWindowBase.cs" />
+    <Compile Include="MTEUtils\GUICache.cs" Link="MTEUtils\GUICache.cs" />
+    <Compile Include="MTEUtils\GUIComboBox.cs" Link="MTEUtils\GUIComboBox.cs" />
+    <Compile Include="MTEUtils\GUIScale.cs" Link="MTEUtils\GUIScale.cs" />
+    <Compile Include="MTEUtils\GUIView.cs" Link="MTEUtils\GUIView.cs" />
+    <Compile Include="MTEUtils\IGUIWindow.cs" Link="MTEUtils\IGUIWindow.cs" />
+    <Compile Include="MTEUtils\IScreenScalableWindow.cs" Link="MTEUtils\IScreenScalableWindow.cs" />
+    <Compile Include="MTEUtils\ITabVisibleWindow.cs" Link="MTEUtils\ITabVisibleWindow.cs" />
+    <Compile Include="MTEUtils\KeyBind.cs" Link="MTEUtils\KeyBind.cs" />
+    <Compile Include="MTEUtils\ManagerRegistry.cs" Link="MTEUtils\ManagerRegistry.cs" />
+    <Compile Include="MTEUtils\NaturalStringComparer.cs" Link="MTEUtils\NaturalStringComparer.cs" />
+    <Compile Include="MTEUtils\ResizeCursor.cs" Link="MTEUtils\ResizeCursor.cs" />
+    <Compile Include="MTEUtils\TabBarDrawer.cs" Link="MTEUtils\TabBarDrawer.cs" />
+    <Compile Include="MTEUtils\TabBarLayout.cs" Link="MTEUtils\TabBarLayout.cs" />
+    <Compile Include="MTEUtils\TexturePickerWindow.cs" Link="MTEUtils\TexturePickerWindow.cs" />
+    <Compile Include="MTEUtils\TooltipDrawer.cs" Link="MTEUtils\TooltipDrawer.cs" />
+    <Compile Include="MTEUtils\TransformCache.cs" Link="MTEUtils\TransformCache.cs" />
+    <Compile Include="MTEUtils\UIScaleSliderRow.cs" Link="MTEUtils\UIScaleSliderRow.cs" />
+    <Compile Include="MTEUtils\WindowManagerBase.cs" Link="MTEUtils\WindowManagerBase.cs" />
+    <Compile Include="MTEUtils\WindowResizeController.cs" Link="MTEUtils\WindowResizeController.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="BepInEx.Analyzers" Version="1.*" PrivateAssets="all" />
+    <PackageReference Include="BepInEx.Core" Version="5.*" />
+    <PackageReference Include="BepInEx.PluginInfoProps" Version="2.*" />
+    <PackageReference Include="UnityEngine.Modules" Version="2022.3.62" IncludeAssets="compile" />
+    <PackageReference Include="BepInEx.AssemblyPublicizer.MSBuild" Version="0.4.*" PrivateAssets="all" />
+  </ItemGroup>
+
+  <!-- ゲーム本体の DLL（再配布不可なので Private=false）。パッチを当てる型と、ウィンドウの表示中にカメラ操作とゲーム UI の入力を止めるのに要る -->
+  <ItemGroup>
+    <Reference Include="Assembly-CSharp" Publicize="true">
+      <HintPath>$(ManagedDir)\Assembly-CSharp.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="WfSystem.Serialization">
+      <HintPath>$(ManagedDir)\WfSystem.Serialization.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="UnityEngine.UI">
+      <HintPath>$(ManagedDir)\UnityEngine.UI.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Unity.RenderPipelines.Universal.Runtime">
+      <HintPath>$(ManagedDir)\Unity.RenderPipelines.Universal.Runtime.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Unity.RenderPipelines.Core.Runtime">
+      <HintPath>$(ManagedDir)\Unity.RenderPipelines.Core.Runtime.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="MagicaClothV2">
+      <HintPath>$(ManagedDir)\MagicaClothV2.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="BakeryRuntimeAssembly" Publicize="true">
+      <HintPath>$(ManagedDir)\BakeryRuntimeAssembly.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <!--
+    ゲーム起動中は plugins 配下の DLL がロックされるので、配備は明示したときだけ行う。
+    -p:DeployDir で配備先を変えられる。
+  -->
+  <Target Name="Deploy" AfterTargets="Build" Condition="'$(Deploy)' == 'true'">
+    <PropertyGroup>
+      <DefaultDeployDir>$(GameDir)\BepInEx\plugins\$(AssemblyName)</DefaultDeployDir>
+      <DeployDir Condition="'$(DeployDir)' == ''">$(DefaultDeployDir)</DeployDir>
+    </PropertyGroup>
+    <Error Condition="'$(DeployDir)' == '$(DefaultDeployDir)' And !Exists('$(GameDir)\BepInEx\plugins')"
+           Text="GameDir に BepInEx\plugins がありません: $(GameDir)" />
+    <ItemGroup>
+      <DeployShader Include="assets\Shaders\*" />
+    </ItemGroup>
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(DeployDir)" />
+    <Copy SourceFiles="@(DeployShader)" DestinationFolder="$(DeployDir)\Shaders" />
+    <Message Importance="high" Text="配備完了: $(DeployDir)" />
+  </Target>
+
+</Project>

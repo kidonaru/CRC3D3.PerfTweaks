@@ -1,0 +1,16 @@
+bin/
+obj/
+.claude/
+.superpowers/
+unity/Library/
+unity/Temp/
+unity/Logs/
+unity/obj/
+unity/UserSettings/
+unity/AssetBundles/
+unity/build.log
+unity/*.csproj
+unity/*.sln
+unity/.vs/
+.env
+output/
