@@ -6,10 +6,6 @@ using UnityEngine;
 
 namespace CRC3D3.PerfTweaks
 {
-    /// <summary>
-    /// ウィンドウを開閉するキー (既定 Alt+O) が押されている間、同じキーに割り当てられたゲームの操作を
-    /// CRC.InputManager の GetKey / GetKeyDown / GetKeyUp で止める
-    /// </summary>
     internal static class GameHotkeyGuard
     {
         private static readonly string[] PatchedMethods = { "GetKey", "GetKeyDown", "GetKeyUp" };
@@ -18,11 +14,6 @@ namespace CRC3D3.PerfTweaks
         private static Func<KeyBind> _getToggleKey;
         private static bool _disabledAfterFailure;
 
-        /// <summary>
-        /// パッチを当てる。getToggleKey は今のキー設定を返す (設定の変更に追従するため毎回呼ぶ)。
-        /// 2 回目以降は何もしない。メソッドが見つからなければ警告を出して、そのメソッドは素通しにする。
-        /// パッチに失敗したら当てた分も外してエラーを出し、例外は投げない (遮断なしで動く)
-        /// </summary>
         public static void Install(Func<KeyBind> getToggleKey)
         {
             if (_harmony != null)
@@ -47,7 +38,6 @@ namespace CRC3D3.PerfTweaks
             }
             catch (Exception e)
             {
-                // 例外を Awake へ投げ返す形は採らない。Awake が途中で止まり、ほかの軽量化まで動かなくなる
                 harmony.UnpatchSelf();
                 _getToggleKey = null;
                 Plugin.Log.LogError($"キー入力の遮断を初期化できなかったため、遮断なしで動かします: {e}");
@@ -74,7 +64,6 @@ namespace CRC3D3.PerfTweaks
             }
             catch (Exception e)
             {
-                // 例外をゲームへ投げ返す形は採らない。ゲームの入力処理が毎フレーム止まる
                 if (!_disabledAfterFailure)
                 {
                     _disabledAfterFailure = true;
@@ -87,7 +76,6 @@ namespace CRC3D3.PerfTweaks
         private static bool IsReserved(VirtualKeyCode virtualKeyCode)
         {
             var bind = _getToggleKey?.Invoke();
-            // 先に修飾キーを読む形は採らない。ゲームは毎フレーム全キーを問い合わせるので、無関係なキーでも Input を何度も読む
             if (_disabledAfterFailure || bind == null ||
                 !InputManager.KeyCodeTable.TryGetValue(virtualKeyCode, out var gameKey) || gameKey != bind.keyCode)
                 return false;

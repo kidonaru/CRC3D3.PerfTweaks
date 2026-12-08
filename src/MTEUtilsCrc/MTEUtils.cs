@@ -23,7 +23,6 @@ namespace COM3D2.MotionTimelineEditor
             }
         }
 
-        /// <summary>ログの種別</summary>
         public enum LogLevel
         {
             Info,
@@ -35,7 +34,6 @@ namespace COM3D2.MotionTimelineEditor
         /// <summary>
         /// ログの出力先。既定は何もしない。
         /// プラグイン本体が起動時に BepInEx のロガーへ差し替える。
-        /// 単体テストへ直リンクしたときに BepInEx への依存を持ち込まないための口
         /// </summary>
         public static Action<LogLevel, string, Exception> logOutput = (level, message, e) => { };
 
@@ -88,7 +86,7 @@ namespace COM3D2.MotionTimelineEditor
 
         /// <summary>
         /// 指定ウィンドウ以外の IMGUI ウィンドウがその座標を覆っているかの判定フック。
-        /// 既定は常に false (トラッカーを持たない環境では従来どおり自窓だけで判定する)
+        /// 既定は常に false
         /// </summary>
         public static Func<int, Vector2, bool> isOverOtherWindowChecker = (windowId, guiPos) => false;
 

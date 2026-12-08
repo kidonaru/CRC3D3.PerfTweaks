@@ -7,10 +7,6 @@ using UnityEngine.SceneManagement;
 
 namespace CRC3D3.PerfTweaks
 {
-    /// <summary>
-    /// ウィンドウを動かし、表示中にゲーム側の入力がウィンドウの裏へ抜けないようにする。
-    /// ウィンドウを閉じる（OnPluginDisable）と、自分が止めた入力を戻し、自分が外したカーソルのロックは移動モードが続いている場合に掛け直す
-    /// </summary>
     internal sealed class WindowManager : WindowManagerBase
     {
         private readonly Settings _settings;
@@ -32,14 +28,12 @@ namespace CRC3D3.PerfTweaks
         public override void Init()
         {
             base.Init();
-            // 倍率を最初の Update まで入れない形は採らない。窓は Init で最小の大きさを決めるので、倍率 1 の大きさで作られる
             GUIScale.scale = UIScaleClient.Resolve(_settings.UIScale.Value);
             AddWindow(_mainWindow);
         }
 
         public override void Update()
         {
-            // 窓の Update の後に入れる形は採らない。窓は Update で倍率の変化を拾ってビューを組み直すので、同じフレームの描画に間に合わなくなる
             GUIScale.scale = UIScaleClient.Resolve(_settings.UIScale.Value);
 
             base.Update();
@@ -64,10 +58,6 @@ namespace CRC3D3.PerfTweaks
             base.OnChangedSceneLevel(scene, sceneMode);
         }
 
-        /// <summary>
-        /// フィールドの移動中はゲームがカーソルをロックして隠すので、ウィンドウの表示中だけ外して操作できるようにする。
-        /// 外し方と掛け直し方は、ゲームの F1 キー（カーソルのロックの切り替え）と同じ
-        /// </summary>
         private void UpdateFieldCursor(bool isWindowShown)
         {
             var isUnlockedByPlugin = _cursorUnlockedCamera != null;
@@ -79,7 +69,6 @@ namespace CRC3D3.PerfTweaks
                 var mainCamera = GameMain.MainCamera;
                 if (mainCamera == null)
                     return;
-                // 外すたびに今の値を覚え直す形は採らない。表示中にゲームがロックし直して 2 回目に外すとき、自分が書いた true を元の値として覚えてしまう
                 if (mainCamera != _cursorUnlockedCamera)
                 {
                     if (isUnlockedByPlugin)
@@ -97,7 +86,6 @@ namespace CRC3D3.PerfTweaks
 
             if (action == FieldCursorRule.Action.Relock)
                 Cursor.lockState = CursorLockMode.Locked;
-            // カーソルを掛け直すときだけ戻す形は採らない。表示中にゲームが移動を止めた場合に、書き換えたカメラの設定が残る
             if (isUnlockedByPlugin)
                 _cursorUnlockedCamera.clickToRotate = _clickToRotateBeforeUnlock;
             _cursorUnlockedCamera = null;
@@ -111,24 +99,18 @@ namespace CRC3D3.PerfTweaks
                 && controller.playerInput.currentMode == PlayerInput.Mode.Move;
         }
 
-        /// <summary>
-        /// ウィンドウ上にカーソルがある間はゲーム側のマウス入力を止める。
-        /// 止めないと右クリックや左ドラッグでカメラが動き、ウィンドウの裏に隠れたゲーム UI のボタンまで押される
-        /// </summary>
         private void UpdateInputBlock()
         {
             var isMouseOverWindow = IsMouseOverAnyWindow();
 
             UpdateCameraDragFromOutside(isMouseOverWindow);
 
-            // ゲーム UI の入力もドラッグ中は通す形は採らない。ウィンドウの上でボタンを離したときに、裏のゲーム UI が押される
             UpdateCameraControl(isMouseOverWindow && !_isCameraDragFromOutside);
             UpdateUIInput(isMouseOverWindow);
         }
 
         private bool IsMouseOverAnyWindow()
         {
-            // メインのウィンドウだけを見る形は採らない。色の編集ウィンドウの上の操作でカメラが動き、裏のゲーム UI が押される
             foreach (var window in windows)
             {
                 if (window.isShowWnd && MTEUtils.IsMouseOverWindowRect(window.windowRect))
@@ -137,10 +119,6 @@ namespace CRC3D3.PerfTweaks
             return false;
         }
 
-        /// <summary>
-        /// ウィンドウ外で押し始めたドラッグは、途中でカーソルがウィンドウ内へ入ってもカメラ操作を続けさせる。
-        /// 判定は押下フレームのカーソル位置だけで行い、以降はボタンをすべて離すまで維持する
-        /// </summary>
         private void UpdateCameraDragFromOutside(bool isMouseOverWindow)
         {
             if (!Input.GetMouseButton(0) && !Input.GetMouseButton(1) && !Input.GetMouseButton(2))
@@ -167,14 +145,12 @@ namespace CRC3D3.PerfTweaks
             var mainCamera = GameMain.MainCamera;
             if (mainCamera == _inputDisabledCamera)
             {
-                // 一度止めたら放っておく形は採らない。ゲームが途中で有効に戻すと、ウィンドウの上の操作でカメラが動く
                 if (mainCamera != null)
                     mainCamera.inputEnabled = false;
                 return;
             }
 
             RestoreCameraControl();
-            // すでに無効なカメラまで覚える形は採らない。ゲームが止めているものを、閉じるときに勝手に有効へ戻してしまう
             if (mainCamera != null && mainCamera.inputEnabled)
             {
                 mainCamera.inputEnabled = false;
@@ -184,15 +160,11 @@ namespace CRC3D3.PerfTweaks
 
         private void RestoreCameraControl()
         {
-            // 今のメインカメラを有効にする形は採らない。表示中にカメラが入れ替わっていると、自分が止めていないカメラを有効にしてしまう
             if (_inputDisabledCamera != null)
                 _inputDisabledCamera.inputEnabled = true;
             _inputDisabledCamera = null;
         }
 
-        /// <summary>
-        /// ゲーム UI（uGUI）のイベント処理を止める。EventSystem はゲーム本体も入力の遮断に使いうるので、自分が止めたものだけを戻す
-        /// </summary>
         private void UpdateUIInput(bool shouldBlock)
         {
             if (!shouldBlock)

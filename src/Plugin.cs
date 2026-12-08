@@ -87,7 +87,6 @@ namespace CRC3D3.PerfTweaks
             }
             catch (Exception e)
             {
-                // 例外をそのまま投げる形は採らない。ウィンドウを作れなくても、軽量化は動かせる
                 Log.LogError($"ウィンドウを初期化できなかったため、ウィンドウなしで動かします: {e}");
             }
         }
@@ -258,7 +257,6 @@ namespace CRC3D3.PerfTweaks
             }
             catch (Exception e)
             {
-                // 例外をそのまま投げる形は採らない。Awake が途中で止まり、ほかの軽量化まで動かなくなる
                 Log.LogError($"背景の遮蔽カリングを初期化できなかったため、遮蔽カリングなしで動かします: {e}");
                 return null;
             }
@@ -442,7 +440,6 @@ namespace CRC3D3.PerfTweaks
         {
             switch (keyCode)
             {
-                // 修飾キーだけの指定は通さない。KeyBind は、通常キーが無いと押している間ずっと「押された」と答え、修飾キーを通常キーにすると自分自身の修飾の判定に弾かれて押せない
                 case KeyCode.None:
                 case KeyCode.LeftAlt:
                 case KeyCode.RightAlt:
@@ -466,7 +463,6 @@ namespace CRC3D3.PerfTweaks
             Log.LogError($"ウィンドウの処理で例外が出たため、ウィンドウを閉じます: {error}");
             try
             {
-                // 開いたままにする形は採らない。同じ例外が毎フレーム出続け、止めたゲーム側の入力も戻らない
                 IsWindowShown = false;
             }
             catch (Exception e)

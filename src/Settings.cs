@@ -12,7 +12,6 @@ namespace CRC3D3.PerfTweaks
         public const float OcclusionHideDelayDefault = 1f;
         public const float OcclusionHideDelayMin = 0.2f;
         public const float OcclusionHideDelayMax = 5f;
-        /// <summary>広場から見た 419m 先の屋内は影ごと消し、近くの物は影を残す距離</summary>
         public const float OcclusionShadowKeepDistanceDefault = 150f;
         public const float OcclusionShadowKeepDistanceMax = 700f;
         public const float BodyThrottleMinDistanceDefault = 30f;
@@ -84,12 +83,8 @@ namespace CRC3D3.PerfTweaks
             _config = config;
         }
 
-        /// <summary>全体の有効と、機能ごとの有効がどちらも ON か</summary>
         public bool IsEnabled(ConfigEntry<bool> featureEnabled) => MasterEnabled.Value && featureEnabled.Value;
 
-        /// <summary>
-        /// ウィンドウの位置と大きさを、設定ファイルへ 1 回の書き出しで保存する
-        /// </summary>
         public void SaveWindowPlacement(int x, int y, int width, int height)
         {
             var saveOnConfigSet = _config.SaveOnConfigSet;

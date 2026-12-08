@@ -3,16 +3,15 @@ using UnityEngine;
 
 namespace CRC3D3.PerfTweaks
 {
-    /// <summary>
-    /// 軽量化の機能ごとの有効・無効と設定を切り替え、今の効き具合を表示するウィンドウ
-    /// </summary>
     internal sealed class MainWindow : DockableWindowBase
     {
         private const int WindowId = 815381;
         private const int MinContentWidth = 345;
         private const int MinContentHeight = 360;
-        /// <summary>既定の位置で開いた FieldTweaks の窓（右端から 30、幅 345）の左に並べる</summary>
-        private const int InitialRightMargin = 385;
+        private const int FieldTweaksWindowRightMargin = 30;
+        private const int FieldTweaksWindowWidth = 345;
+        private const int WindowGap = 10;
+        private const int InitialRightMargin = FieldTweaksWindowRightMargin + FieldTweaksWindowWidth + WindowGap;
         private const int InitialTop = 100;
 
         private const float RowHeight = 20f;
@@ -44,7 +43,6 @@ namespace CRC3D3.PerfTweaks
 
         protected override int windowId => WindowId;
         protected override string windowTitle => "PerfTweaks " + MyPluginInfo.PLUGIN_VERSION;
-        // 倍率に関係なく同じ値にする形は採らない。窓の中身は倍率で割った大きさで描かれるので、倍率を上げるとボタンが窓からはみ出す
         protected override int minWidth => Mathf.CeilToInt(MinContentWidth * GUIScale.scale);
         protected override int minHeight => Mathf.CeilToInt(MinContentHeight * GUIScale.scale);
 
@@ -57,13 +55,11 @@ namespace CRC3D3.PerfTweaks
         public override void Update()
         {
             base.Update();
-            // リサイズのときの下限だけに任せる形は採らない。設定で倍率を上げたときに、窓が下限より小さいまま残る
             var rect = windowRect;
             if (rect.width < minWidth || rect.height < minHeight)
             {
                 rect.width = Mathf.Max(rect.width, minWidth);
                 rect.height = Mathf.Max(rect.height, minHeight);
-                // 左上を動かさずに広げる形は採らない。画面の右寄せで開いた窓が、広がった分だけ画面の外へ出る
                 rect.x = Mathf.Max(Mathf.Min(rect.x, Screen.width - rect.width), 0f);
                 rect.y = Mathf.Max(Mathf.Min(rect.y, Screen.height - rect.height), 0f);
                 windowRect = rect;
@@ -80,7 +76,6 @@ namespace CRC3D3.PerfTweaks
 
         public override void OnScreenSizeChanged()
         {
-            // 位置だけを画面内へ寄せる形は採らない。画面が窓より小さくなったときに、窓の端が画面の外に残る
             var rect = windowRect;
             rect.width = Mathf.Max(Mathf.Min(rect.width, Screen.width), minWidth);
             rect.height = Mathf.Max(Mathf.Min(rect.height, Screen.height), minHeight);
@@ -94,7 +89,6 @@ namespace CRC3D3.PerfTweaks
             base.Close();
             SavePlacement();
 
-            // 無条件に false を入れる形は採らない。プラグインが閉じる途中でここへ来たときに、閉じる処理へもう一度入る
             if (_plugin.IsWindowShown)
                 _plugin.IsWindowShown = false;
         }
@@ -106,7 +100,6 @@ namespace CRC3D3.PerfTweaks
             x = _settings.WindowX.Value;
             y = _settings.WindowY.Value;
 
-            // 基底に任せて中央へ出す形は採らない。開いた直後に、見たい景色がウィンドウで隠れる
             if (x < 0 || y < 0)
             {
                 x = Mathf.Max(Screen.width - width - InitialRightMargin, 0);
@@ -116,7 +109,6 @@ namespace CRC3D3.PerfTweaks
 
         protected override void StorePlacement(int x, int y, int width, int height)
         {
-            // ここで設定へ書く形は採らない。ドラッグ中は毎フレーム呼ばれ、そのたびに設定ファイルを書き出すことになる
             _unsavedPlacement = new RectInt(x, y, width, height);
         }
 
@@ -138,19 +130,16 @@ namespace CRC3D3.PerfTweaks
             view.DrawHorizontalLine(Color.gray);
             view.AddSpace(HeaderSpace);
 
-            // 中身ごとにスクロールさせない形（窓の高さに収める形）は採らない。窓を小さくしたときに下の行が押せなくなる
             var footerHeight = FooterLineHeight + view.margin + (RowHeight + view.margin) * FooterRows;
             var scrollHeight = view.viewRect.height - view.currentPos.y - view.padding.y * 2 - footerHeight;
             view.BeginScrollView(-1, scrollHeight, GUIView.AutoScrollViewRect, false, true);
             view.forceDisabled = !masterEnabled;
             DrawFeatures(view);
 
-            // 無効のまま次のフレームへ持ち越す形は採らない。スクロールバーまで操作できなくなる
             view.forceDisabled = false;
             view.SetEnabled(true);
             view.EndScrollView();
 
-            // EndScrollView の後の位置から続けて描く形は採らない。ビューの原点が二重に足され、フッターが窓の下へはみ出す
             view.currentPos = new Vector2(0f, view.viewRect.height - view.padding.y * 2 - footerHeight);
             view.DrawHorizontalLine(Color.gray);
             DrawFrameRateDebug(view);
@@ -226,7 +215,6 @@ namespace CRC3D3.PerfTweaks
                 onChanged = value => _settings.OcclusionShadowKeepDistance.Value = value,
                 tooltip = "隠した背景のうち、この距離（m）より近い物は影だけ残します。0 で影もすべて消え、700 ですべて残ります",
             });
-            // 件数を有効のときだけ出す形は採らない。無効にした直後に、隠した物が戻りきったかを確かめられない
             view.SetEnabled(true);
             view.DrawLabel($"候補 {OcclusionCullingFeature.CandidateCount} 件（{OcclusionCullingFeature.Status}）", -1, RowHeight);
             view.DrawLabel($"影を残して隠す {OcclusionCullingFeature.HiddenMainOnlyCount} 件 / 影ごと隠す {OcclusionCullingFeature.HiddenFullCount} 件",
@@ -267,7 +255,6 @@ namespace CRC3D3.PerfTweaks
                 onChanged = value => _settings.BodyThrottleInterval.Value = Mathf.RoundToInt(value),
                 tooltip = "間引いたキャラの体の更新と後処理を、何フレームに 1 回実行するか",
             });
-            // 数を有効のときだけ出す形は採らない。無効にした直後に、間引きが止まったかを確かめられない
             view.SetEnabled(true);
             view.DrawLabel($"間引きの対象 {BodyThrottleFeature.ThrottledCount} 体 / 全 {BodyThrottleFeature.BodyCount} 体（{BodyThrottleFeature.Status}）",
                 -1, RowHeight);
@@ -285,7 +272,6 @@ namespace CRC3D3.PerfTweaks
 
         private static void DrawSection(GUIView view, string title)
         {
-            // 見出しの前で有効に戻さない形は採らない。直前の機能が無効のとき、次の機能のトグルまで押せなくなる
             view.SetEnabled(true);
             view.AddSpace(SectionSpace);
             view.DrawLabel(title, -1, RowHeight, SectionColor, SectionStyle);
@@ -298,7 +284,6 @@ namespace CRC3D3.PerfTweaks
             if (config == null)
                 return;
 
-            // ゲームの設定の system.targetFrameRate へ書く形は採らない。上限なしがゲームの設定に保存され、次に起動しても 60 に戻らない
             view.DrawToggle("FPS の上限を外す", Application.targetFrameRate == -1, -1, RowHeight,
                 value => Application.targetFrameRate = value ? -1 : config.system.targetFrameRate,
                 "ゲームの上限（60 FPS）を外します。ゲームの設定で垂直同期が ON のときは、モニタのリフレッシュレートが上限として残ります。保存しないので、次に起動したときは元に戻ります");
