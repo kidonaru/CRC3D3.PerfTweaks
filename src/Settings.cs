@@ -10,7 +10,7 @@ namespace CRC3D3.PerfTweaks
         public const float OcclusionMinDistanceMin = 10f;
         public const float OcclusionMinDistanceMax = 200f;
         public const float OcclusionHideDelayDefault = 1f;
-        public const float OcclusionHideDelayMin = 0.2f;
+        public const float OcclusionHideDelayMin = HideRule.MinHideDelay;
         public const float OcclusionHideDelayMax = 5f;
         public const float OcclusionShadowKeepDistanceDefault = 150f;
         public const float OcclusionShadowKeepDistanceMax = 700f;
@@ -59,7 +59,7 @@ namespace CRC3D3.PerfTweaks
                 new ConfigDescription("カメラからこの距離（m）より近い背景は、隠れていても描きます。",
                     new AcceptableValueRange<float>(OcclusionMinDistanceMin, OcclusionMinDistanceMax)));
             OcclusionHideDelay = config.Bind("Occlusion", "HideDelay", OcclusionHideDelayDefault,
-                new ConfigDescription("隠れてからこの秒数たったら描くのをやめます。見えたらすぐに描き直します。",
+                new ConfigDescription("隠れてから描画を止めるまでの秒数です。隠れている間にカメラが合計10度以上回ると0.2秒に短縮します。",
                     new AcceptableValueRange<float>(OcclusionHideDelayMin, OcclusionHideDelayMax)));
             OcclusionShadowKeepDistance = config.Bind("Occlusion", "ShadowKeepDistance", OcclusionShadowKeepDistanceDefault,
                 new ConfigDescription("隠した背景のうち、この距離（m）より近い物は影だけ残します。0 で隠した物の影はすべて消え、700 ですべて残ります。",

@@ -199,7 +199,7 @@ namespace CRC3D3.PerfTweaks
                 defaultValue = Settings.OcclusionHideDelayDefault,
                 value = _settings.OcclusionHideDelay.Value,
                 onChanged = value => _settings.OcclusionHideDelay.Value = value,
-                tooltip = "隠れてからこの秒数たったら描くのをやめます。見えたらすぐに描き直します",
+                tooltip = _settings.OcclusionHideDelay.Description.Description,
             });
             view.DrawSliderValue(new GUIView.SliderOption
             {

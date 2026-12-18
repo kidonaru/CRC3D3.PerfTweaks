@@ -18,14 +18,22 @@ namespace CRC3D3.PerfTweaks.Tests
         [InlineData(0f, 24f, false)]
         [InlineData(0f, -30f, true)]
         public void 大きく動くか回ったら切り替わり(float move, float yaw, bool expected)
-            => Assert.Equal(expected, CameraCutRule.IsCut(Pose(10f, 90f), Pose(10f + move, 90f + yaw)));
+            => Assert.Equal(expected, CameraCutRule.IsCut(Pose(10f, 90f), Pose(10f + move, 90f + yaw), out _));
 
         [Fact]
         public void 同じ向きを表す符号違いの四元数は回っていない()
         {
             var a = Pose(0f, 30f);
             var b = new CameraPose(a.X, a.Y, a.Z, -a.Qx, -a.Qy, -a.Qz, -a.Qw);
-            Assert.False(CameraCutRule.IsCut(a, b));
+            Assert.False(CameraCutRule.IsCut(a, b, out var angle));
+            Assert.Equal(0f, angle);
+        }
+
+        [Fact]
+        public void 角度の境界をまたぐ小さな回転も測れる()
+        {
+            Assert.False(CameraCutRule.IsCut(Pose(0f, 359.99f), Pose(0f, 0.01f), out var angle));
+            Assert.InRange(angle, 0.0199f, 0.0201f);
         }
 
         [Theory]

@@ -59,6 +59,9 @@ namespace CRC3D3.PerfTweaks
         /// <summary>判定で箱の矩形を上下左右に広げるセル数</summary>
         public int DilateCells;
 
+        /// <summary>撮影時点までのカメラの累積回転角（度）</summary>
+        public float TotalRotationDegrees;
+
         /// <summary>深度を撮った時刻（秒、Time.realtimeSinceStartup）</summary>
         public float CapturedAt;
 

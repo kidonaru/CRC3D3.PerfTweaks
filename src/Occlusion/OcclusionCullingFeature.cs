@@ -183,6 +183,7 @@ namespace CRC3D3.PerfTweaks
         private int _collectStartFrame;
         private long _collectTicks;
         private CameraPose _pose;
+        private double _totalRotationDegrees;
         private bool _hasPose;
         private int _poseFrame = -1;
         private int _dilateCells = CameraCutRule.MovingDilateCells;
@@ -370,7 +371,8 @@ namespace CRC3D3.PerfTweaks
                 if (result.Matches(_applier.Table.Generation, _cutSerial))
                 {
                     ResultAcceptedCount++;
-                    _applier.ApplyResult(result, new HideRule(_settings.OcclusionHideDelay.Value, _settings.OcclusionShadowKeepDistance.Value));
+                    _applier.ApplyResult(result, new HideRule(_settings.OcclusionHideDelay.Value,
+                        _settings.OcclusionShadowKeepDistance.Value, result.Snapshot.TotalRotationDegrees));
                     MeasureReveals(result);
                 }
                 else
@@ -593,8 +595,10 @@ namespace CRC3D3.PerfTweaks
             var pose = new CameraPose(position.x, position.y, position.z, rotation.x, rotation.y, rotation.z, rotation.w);
             if (_hasPose)
             {
-                if (CameraCutRule.IsCut(_pose, pose))
+                if (CameraCutRule.IsCut(_pose, pose, out var angle))
                     _cutSerial++;
+                else
+                    _totalRotationDegrees += angle;
                 _dilateCells = CameraCutRule.DilateCells(_pose, pose);
             }
             _pose = pose;
@@ -607,6 +611,7 @@ namespace CRC3D3.PerfTweaks
             _requestFrame = Time.frameCount;
             snapshot.MinDistance = _settings.OcclusionMinDistance.Value;
             snapshot.DilateCells = _dilateCells;
+            snapshot.TotalRotationDegrees = (float)_totalRotationDegrees;
             snapshot.CutSerial = _cutSerial;
         }
 

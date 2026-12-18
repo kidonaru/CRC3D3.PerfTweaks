@@ -58,6 +58,7 @@ namespace CRC3D3.PerfTweaks
 
         /// <summary>Occluded が続き始めた時刻（秒）。Occluding が false のときは意味を持たない</summary>
         public float OccludedSince;
+        public float RotationAtOcclusion;
 
         /// <summary>レンダラーへ書き込み済みの表示状態</summary>
         public HideState Applied;
@@ -72,14 +73,18 @@ namespace CRC3D3.PerfTweaks
     /// <summary>隠すまでの遅延と、影を残す距離</summary>
     public readonly struct HideRule
     {
+        public const float MinHideDelay = 0.2f;
+        public readonly float TotalRotationDegrees;
+
         /// <summary>Occluded がこの秒数続いたら隠す</summary>
         public readonly float HideDelay;
 
         /// <summary>影を落とす物で、最も近い頂点がこの距離（m）未満なら影を残す</summary>
         public readonly float ShadowKeepDistance;
 
-        public HideRule(float hideDelay, float shadowKeepDistance)
+        public HideRule(float hideDelay, float shadowKeepDistance, float totalRotationDegrees = 0f)
         {
+            TotalRotationDegrees = totalRotationDegrees;
             HideDelay = hideDelay;
             ShadowKeepDistance = shadowKeepDistance;
         }
@@ -90,6 +95,8 @@ namespace CRC3D3.PerfTweaks
     /// </summary>
     public static class HideHysteresis
     {
+        private const float FastHideAngleDegrees = 10f;
+
         /// <summary>
         /// 今回の判定を経過に足した record を返し、target にこの時点で目指す表示状態を返す。Applied は変えない
         /// </summary>
@@ -105,10 +112,12 @@ namespace CRC3D3.PerfTweaks
             {
                 record.Occluding = true;
                 record.OccludedSince = now;
+                record.RotationAtOcclusion = rule.TotalRotationDegrees;
             }
-            if (now - record.OccludedSince < rule.HideDelay)
+            var rotated = rule.TotalRotationDegrees - record.RotationAtOcclusion >= FastHideAngleDegrees;
+            var delay = rotated ? HideRule.MinHideDelay : rule.HideDelay;
+            if (now - record.OccludedSince < delay)
             {
-                // 遅延の間に今の状態を保つ形は採らない。隠した物は Occluded 以外が出た時点で戻しているので、遅延の間の候補は常に Shown
                 target = HideState.Shown;
                 return record;
             }

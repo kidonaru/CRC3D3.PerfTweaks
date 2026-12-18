@@ -13,6 +13,27 @@ namespace CRC3D3.PerfTweaks.Tests
         }
 
         [Fact]
+        public void 回転中も短い遮蔽は無視し停止後も隠し続ける()
+        {
+            var record = new HideRecord();
+            HideState Turn(float now, float degrees, OcclusionVerdict verdict = OcclusionVerdict.Occluded)
+            {
+                var rule = new HideRule(1f, 150f, degrees);
+                record = HideHysteresis.Next(record, verdict, 400f, now, rule, out var target);
+                return target;
+            }
+
+            Assert.Equal(HideState.Shown, Turn(0f, 30f));
+            Assert.Equal(HideState.Shown, Turn(0.1f, 40f));
+            Assert.Equal(HideState.HiddenFull, Turn(0.2f, 40f));
+            Assert.Equal(HideState.HiddenFull, Turn(0.3f, 40f));
+            Assert.Equal(HideState.Shown, Turn(0.4f, 50f, OcclusionVerdict.Visible));
+            Assert.Equal(HideState.Shown, Turn(0.5f, 60f));
+            Assert.Equal(HideState.Shown, Turn(0.9f, 69f));
+            Assert.Equal(HideState.HiddenFull, Turn(1f, 70f));
+        }
+
+        [Fact]
         public void 隠れてから遅延の間は表示のまま()
         {
             var record = new HideRecord();

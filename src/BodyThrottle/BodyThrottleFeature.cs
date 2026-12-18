@@ -497,7 +497,7 @@ namespace CRC3D3.PerfTweaks
             {
                 gameHidden = IsGameHidden(body, record);
                 var position = PositionOf(body, record);
-                if (_link.IsLinked(body) || _time <= record.PendingIkUntil)
+                if (_link.IsLinked(body, gameHidden) || _time <= record.PendingIkUntil)
                 {
                     linked = true;
                     _linkedPositions.Add(position);

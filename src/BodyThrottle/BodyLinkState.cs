@@ -16,6 +16,8 @@ namespace CRC3D3.PerfTweaks
         private const string LateUpdateAfterCallbackName = "m_onLateUpdateAfterCallback";
         private const string CallbackDictionaryName = "CallBackFlagDic";
         private const string LateUpdateEndName = nameof(TBody.isLateUpdateEnd);
+        private static readonly AIKCtrl.IKAttachType[] AttachTypes = (AIKCtrl.IKAttachType[])Enum.GetValues(typeof(AIKCtrl.IKAttachType));
+        private static readonly AIKCtrl.IKExecTiming[] ExecTimings = (AIKCtrl.IKExecTiming[])Enum.GetValues(typeof(AIKCtrl.IKExecTiming));
 
         private readonly FieldInfo _lateUpdateAfterCallbackField;
         private readonly FieldInfo _callbackDictionaryField;
@@ -76,18 +78,53 @@ namespace CRC3D3.PerfTweaks
         /// 他の体の IK やゲームの処理が、この体の LateUpdate の中で呼ばれるコールバックを待っていれば true。
         /// body は破棄されていないこと
         /// </summary>
-        public bool IsLinked(TBody body)
+        public bool IsLinked(TBody body, bool gameHidden)
         {
             var ik = body.fullBodyIK;
             if (ik != null)
             {
-                if (ik.partnerList.Count > 0 || ik.isIKExec || ik.isNeedAttachTargetUpdatePreExec)
+                if (ik.partnerList.Count > 0)
+                    return true;
+                if ((ik.isIKExec || ik.isNeedAttachTargetUpdatePreExec) && (!gameHidden || !TargetsOnlySelf(ik)))
                     return true;
                 var postSolver = ik.onPostSolverUpdate;
                 if (postSolver != null && _callbackCount(postSolver) > 0)
                     return true;
             }
             return _callbackCount(body.onLateUpdateEnd) > 0 || _lateUpdateAfterCallback(body) != null;
+        }
+
+        private static bool TargetsOnlySelf(FullBodyIKMgr ik)
+        {
+            var owner = ik.chara;
+            if (owner == null)
+                return false;
+
+            var found = false;
+            foreach (var ctrl in ik.strIKCtrlPair.Values)
+            {
+                if (!ctrl.IsIKSetting && !ctrl.isNeedAttachTargetUpdatePreExec)
+                    continue;
+                if (!ctrl.isNeedAttachTargetUpdatePreExec)
+                    return false;
+                var hasTarget = false;
+                foreach (var type in AttachTypes)
+                {
+                    foreach (var timing in ExecTimings)
+                    {
+                        var data = ctrl.GetTargetData(type, timing);
+                        if (!data.isExistTarget && data.targetChara == null)
+                            continue;
+                        if (data.targetChara != owner || !data.isExistTarget)
+                            return false;
+                        hasTarget = true;
+                    }
+                }
+                if (!hasTarget)
+                    return false;
+                found = true;
+            }
+            return found;
         }
 
         /// <summary>LateUpdate を実行し終えた印（isLateUpdateEnd）を書く。Update か LateUpdate を飛ばしたときに、元の処理が書く値を代わりに書く</summary>
