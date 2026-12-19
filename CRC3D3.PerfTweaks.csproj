@@ -22,7 +22,7 @@
     <TargetFramework>netstandard2.1</TargetFramework>
     <AssemblyName>CRC3D3.PerfTweaks</AssemblyName>
     <Product>CRC3D3.PerfTweaks</Product>
-    <Version>0.1.0</Version>
+    <Version>0.1.1</Version>
     <LangVersion>latest</LangVersion>
     <RootNamespace>CRC3D3.PerfTweaks</RootNamespace>
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
